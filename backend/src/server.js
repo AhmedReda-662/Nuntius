@@ -5,6 +5,7 @@ import {clerkMiddleware} from "@clerk/express";
 import cors from "cors";
 import fs from "fs";
 import path from "path";
+import job from "./lib/cron.js";
 
 dotenv.config({path: "./.env"});
 
@@ -51,5 +52,10 @@ if(fs.existsSync(indexFile)) {
 app.listen(process.env.PORT || 3000, () => {
     connectDB(); 
     console.log(`http://localhost:${process.env.PORT}`);
+
+    if(process.env.NODE_ENV === "production") {
+        job.start();
+        console.log("Cron job started to keep the backend alive.");
+    }
 });
 
