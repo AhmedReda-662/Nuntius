@@ -8,19 +8,9 @@ COPY frontend/ ./
 
 # EMPTY = browser calls /api on the same host as the page.
 ENV VITE_API_URL=
-# The public Clerk key is embedded in the client JS at build time. Vercel
-# passes project build environment variables as Docker build args. Accept the
-# frontend name as well as the backend's CLERK_PUBLISHABLE_KEY name.
-ARG VITE_CLERK_PUBLISHABLE_KEY=
-ARG CLERK_PUBLISHABLE_KEY=
-RUN if [ -z "$VITE_CLERK_PUBLISHABLE_KEY" ]; then \
-        export VITE_CLERK_PUBLISHABLE_KEY="$CLERK_PUBLISHABLE_KEY"; \
-    fi; \
-    if [ -z "$VITE_CLERK_PUBLISHABLE_KEY" ]; then \
-        echo "ERROR: VITE_CLERK_PUBLISHABLE_KEY (or CLERK_PUBLISHABLE_KEY) must be set as a Vercel build environment variable or passed with --build-arg." >&2; \
-        exit 1; \
-    fi; \
-    npm run build
+# The Clerk publishable key is injected at runtime by the Express server
+# (from CLERK_PUBLISHABLE_KEY), so no build-time secret is required here.
+RUN npm run build
 
 # -- Stage 2: Install production dependencies for the API (Express) --
 # The backend is plain ESM JavaScript, so there is no build step. Only its
