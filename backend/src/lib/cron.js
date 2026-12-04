@@ -22,4 +22,4 @@ export default job;
  * This application is deployed on Vercel, which has a free plan that puts the app to sleep after 15 minutes of inactivity. To prevent this, we use a cron job to send a GET request to the /health endpoint every 14 minutes, which keeps the app awake.
  * 
  * Note: This is a workaround and not a recommended practice for production applications. In production, you should use a proper hosting service that does not put your app to sleep.
- */
+ */ 

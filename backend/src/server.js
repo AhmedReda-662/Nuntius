@@ -6,6 +6,7 @@ import cors from "cors";
 import fs from "fs";
 import path from "path";
 import job from "./lib/cron.js";
+import clerkWebhooks from "./webhooks/clerk.webhook.js";
 
 dotenv.config({path: "./.env"});
 
@@ -15,9 +16,12 @@ const FRONTEND_URL = process.env.FRONTEND_URL;
 const publicDir = path.join(process.cwd(), "public");
 const indexFile = path.join(publicDir, "index.html");
 
+app.use("/api/webhooks/clerk", express.raw({type: "application/json"}), clerkWebhooks);
+
 app.use(express.json());
 app.use(cors({origin: FRONTEND_URL, credentials: true}));
 app.use(clerkMiddleware());
+
 
 
 app.get("/health", (req, res) => {
