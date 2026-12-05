@@ -7,6 +7,7 @@ import fs from "fs";
 import path from "path";
 import job from "./lib/cron.js";
 import clerkWebhooks from "./webhooks/clerk.webhook.js";
+import authRoutes from "./routes/auth.route.js";
 
 dotenv.config({path: "./.env"});
 
@@ -22,6 +23,7 @@ app.use(express.json());
 app.use(cors({origin: FRONTEND_URL, credentials: true}));
 app.use(clerkMiddleware());
 
+app.use("/api/auth", authRoutes);
 
 
 app.get("/health", (req, res) => {
