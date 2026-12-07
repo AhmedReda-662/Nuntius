@@ -1,6 +1,7 @@
 import User from "../models/user.model.js";
 import Message from "../models/message.model.js";
 import { hasImagekitConfig, uploadChatMedia } from "../lib/imagekit.js";
+import { getReceiverSocketId, io } from "../lib/socket.js";
 
 export async function getUsersForSidebar(req, res) {
   try {
@@ -104,7 +105,7 @@ export async function sendMessage(req, res) {
       } else {
         imageUrl = url;
       }
-      const newMessage = await Message.create({
+      const newMessage = new Message({
         senderId,
         receiverId,
         text,
@@ -112,8 +113,12 @@ export async function sendMessage(req, res) {
         video: videoUrl,
       });
 
-      // todo: realtime with socket.io
+      await newMessage.save();
 
+      const receiverSocketId = getReceiverSocketId(receiverId);
+      if (receiverSocketId) {
+        io.to(receiverSocketId).emit("newMessage", newMessage);
+      }
       res.status(201).json(newMessage);
     }
   } catch (e) {

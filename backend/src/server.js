@@ -9,10 +9,10 @@ import job from "./lib/cron.js";
 import clerkWebhooks from "./webhooks/clerk.webhook.js";
 import authRoutes from "./routes/auth.route.js";
 import messageRoutes from "./routes/message.route.js";
+import { server, app } from "./lib/socket.js";
 
 dotenv.config({ path: "./.env" });
 
-const app = express();
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
 const publicDir = path.join(process.cwd(), "public");
@@ -68,7 +68,7 @@ if (fs.existsSync(indexFile)) {
   app.get("/{*any}", sendIndexHtml);
 }
 
-app.listen(process.env.PORT || 3000, () => {
+server.listen(process.env.PORT || 3000, () => {
   connectDB();
   console.log(`http://localhost:${process.env.PORT}`);
 
